@@ -1,0 +1,6 @@
+.inspection-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px;}
+.inspection-filters label {display:grid;gap:7px;font-size:.88rem;font-weight:600;min-width:0;}
+.inspection-filters input,.inspection-filters select {box-sizing:border-box;max-width:100%;width:100%;padding:10px;border:1px solid #bdcddb;border-radius:7px;font:inherit;}
+.inspection-page pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:auto;background:#f3f6fa;border:1px solid #dae4ef;border-radius:7px;padding:14px;font-size:.8rem;}
+@media(max-width:1000px){.inspection-filters{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:600px){.inspection-filters{grid-template-columns:minmax(0,1fr);}}

@@ -1,0 +1,11 @@
+.sale-receipt {box-sizing:border-box;max-width:430px;margin:24px auto;padding:24px;background:#fff;color:#111827;border:1px solid #d9e1eb;font:13px/1.55 ui-monospace,monospace;overflow-wrap:anywhere;}
+.sale-receipt h2,.sale-receipt h3,.sale-receipt>p {text-align:center;}
+.sale-receipt table {width:100%;border-collapse:collapse;font-size:12px;}
+.sale-receipt th,.sale-receipt td {text-align:left;padding:8px 4px;border-bottom:1px dashed #bec8d4;vertical-align:top;}
+.sale-receipt th {white-space:nowrap;}
+.sale-receipt th:last-child,.sale-receipt td:last-child {text-align:right;}
+.sale-receipt dl {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;}
+.sale-receipt dd {margin:0;text-align:right;}
+.receipt-legend {white-space:pre-wrap;border-top:1px dashed #bec8d4;padding-top:14px;}
+.receipt-footnote {font-size:10px;color:#596575;}
+@media print {body:has(.sale-receipt) *{visibility:hidden!important}.sale-receipt,.sale-receipt *{visibility:visible!important}.sale-receipt{position:absolute;left:0;top:0;width:80mm;max-width:100%;margin:0;padding:5mm;border:0}.sale-dialog:has(.sale-receipt){position:static!important;transform:none!important;max-height:none!important;overflow:visible!important}.sale-dialog:has(.sale-receipt)::backdrop{background:transparent!important}.receipt-actions{display:none!important}}

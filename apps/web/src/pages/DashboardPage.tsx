@@ -1,3 +1,4 @@
+import { exactDecimal } from '../features/reports/report.logic'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
@@ -35,27 +36,7 @@ function formatMoney(
   value: string,
   currency: string | null,
 ): string {
-  const amount = Number(value)
-
-  if (!Number.isFinite(amount)) {
-    return value
-  }
-
-  if (currency) {
-    try {
-      return new Intl.NumberFormat('es-MX', {
-        style: 'currency',
-        currency,
-      }).format(amount)
-    } catch {
-      // Formato alternativo si la moneda no es reconocida.
-    }
-  }
-
-  return new Intl.NumberFormat('es-MX', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount)
+  return (currency ? currency + " " : "") + exactDecimal(value)
 }
 
 function formatDate(date: string): string {

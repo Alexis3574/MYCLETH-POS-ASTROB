@@ -1,3 +1,4 @@
+import { useRuntimePreferences } from '../features/company/runtime.context'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { ApiHttpError } from '../services/api'
@@ -28,7 +29,7 @@ function readPending() {
   catch { return { companyId: '', branchId: '', folio: 'No disponible' } }
 }
 export default function PosPage() {
-  const session = useAuthSession()
+  const session = useAuthSession(), runtime = useRuntimePreferences()
   const allowed = usePermission('VENTAS.CREAR')
   const viewSales = usePermission('VENTAS.VER')
   const productsAllowed = usePermission('PRODUCTOS.VER')
@@ -70,11 +71,14 @@ export default function PosPage() {
   function prepare() {
     if (!session || locked.current) return
     try {
+      if(!runtime.ready)throw new Error('Carga y verifica la configuración de empresa antes de registrar la venta.')
+      if(runtime.preferences.ventas.solicitar_cliente_en_venta&&!customer)throw new Error('La configuración de empresa requiere seleccionar un cliente.')
       if (!productsAllowed || !inventoryAllowed) throw new Error('Necesitas consultar productos e inventario para preparar esta venta.')
       const input = buildSaleInput({ companyId: session.user.empresa.id, userId: session.user.id, warehouse, customer,
         cash: effectiveCash, folio: '', operationKey: operationKey.current ??= crypto.randomUUID(), notes, lines, payments, methods })
       setError(null)
-      setConfirmation({ input, total: estimate!.total })
+      if(runtime.preferences.ventas.confirmar_antes_de_cobrar)setConfirmation({ input, total: estimate!.total })
+      else void submit(input)
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Revisa los datos de captura.') }
   }
   async function submit(input: SaleInput) {
@@ -159,13 +163,13 @@ export default function PosPage() {
         <section className="commercial-panel"><h2>Importes estimados</h2><dl className="pos-totals">
           <dt>Subtotal</dt><dd>{estimate ? formatAmount(estimate.subtotal) : '—'}</dd>
           <dt>Descuento</dt><dd>{estimate ? formatAmount(estimate.descuento) : '—'}</dd>
-          <dt>Impuesto</dt><dd>{estimate ? formatAmount(estimate.impuesto) : '—'}</dd>
+          {runtime.preferences.ventas.mostrar_resumen_impuestos&&<><dt>Impuesto</dt><dd>{estimate ? formatAmount(estimate.impuesto) : '—'}</dd></>}
           <dt><strong>Total estimado</strong></dt><dd><strong>{estimate ? formatAmount(estimate.total) : '—'}</strong></dd>
-        </dl><p className="sales-muted">La API recalcula con los precios e impuestos vigentes y confirma el importe definitivo.</p></section>
+        </dl>{runtime.preferences.interfaz.mostrar_sugerencias&&<p className="sales-muted">La API recalcula con los precios e impuestos vigentes y confirma el importe definitivo.</p>}</section>
         <PaymentEditor total={estimate?.total ?? 0} payments={payments} knownMethods={methods} onChange={setPayments} onMethod={(method) => setMethods([...methods.filter((item) => item.id !== method.id), method])} />
         {warehouse && <CashSessionPicker key={warehouse.sucursal.id} branchId={warehouse.sucursal.id} onSelect={setCash} />}
         {effectiveCash && <p role="status">Caja para efectivo: {effectiveCash.register.nombre}</p>}
-        <button type="button" className="sales-button pos-register" disabled={!lines.length || !warehouse || !productsAllowed || !inventoryAllowed} onClick={prepare}>Revisar y registrar venta</button>
+        <button type="button" className="sales-button pos-register" disabled={!runtime.ready || !lines.length || !warehouse || !productsAllowed || !inventoryAllowed} onClick={prepare}>{runtime.preferences.ventas.confirmar_antes_de_cobrar?'Revisar y registrar venta':'Registrar venta'}</button>
       </aside></div>
     </fieldset>
     {discardConfirmation && <DiscardConfirmation onKeep={() => setDiscardConfirmation(false)} onDiscard={() => {

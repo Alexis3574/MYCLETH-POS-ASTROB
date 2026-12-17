@@ -1,3 +1,4 @@
+import { identifier } from '../features/quotations/document.logic'
 import './LoginPage.css'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -21,10 +22,7 @@ export default function LoginPage() {
     const empresa = empresaId.trim()
     const user = username.trim()
 
-    if (!/^\d+$/.test(empresa)) {
-      setError('Introduce un ID de empresa numerico.')
-      return
-    }
+    try { identifier(empresa) } catch { setError("Introduce un ID positivo de empresa válido."); return }
 
     if (!user || user.length > 80) {
       setError('El usuario debe tener entre 1 y 80 caracteres.')

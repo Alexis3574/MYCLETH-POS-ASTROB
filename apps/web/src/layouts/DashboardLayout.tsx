@@ -1,3 +1,5 @@
+import { useRuntimePreferences } from '../features/company/runtime.context'
+import { useDeveloperAccess } from '../features/developer/useDeveloperAccess'
 import {
   useEffect,
   useRef,
@@ -36,6 +38,7 @@ export default function DashboardLayout({
   onLogout,
   children,
 }: DashboardLayoutProps) {
+  const runtime = useRuntimePreferences()
   const [menuOpen, setMenuOpen] = useState(false)
   const sidebarRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
@@ -136,8 +139,10 @@ export default function DashboardLayout({
     user.apellido,
   ].filter(Boolean).join(' ')
 
+  const developerAccess = useDeveloperAccess()
   const visibleSections = getVisibleNavigationSections(
     user.permisos.map((permission) => permission.codigo),
+    developerAccess.allowed,
   )
 
   function closeMenu() {
@@ -363,6 +368,7 @@ export default function DashboardLayout({
         </header>
 
         <main className="dashboard-content">
+          {runtime.status==='error'&&<section role="alert" className="commercial-notice"><p>No se pudo cargar la configuración operativa de la empresa. El registro de ventas requiere verificarla.</p><button type="button" className="sales-button sales-button--secondary" onClick={runtime.refresh}>Reintentar configuración</button></section>}
           {children}
         </main>
       </div>

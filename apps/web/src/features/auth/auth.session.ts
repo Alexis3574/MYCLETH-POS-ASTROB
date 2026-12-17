@@ -1,3 +1,5 @@
+import { forgetRuntime } from '../company/runtime.cache'
+import { parseAuthUser,parseLoginData,parseStoredSession } from './auth.logic'
 import type {
   AuthUser,
   LoginData,
@@ -34,32 +36,7 @@ function readStoredSession(): AuthSession | null {
       return null
     }
 
-    const parsed: unknown = JSON.parse(raw)
-
-    if (!parsed || typeof parsed !== 'object') {
-      removeStoredSession()
-      return null
-    }
-
-    const candidate = parsed as Partial<AuthSession>
-
-    const valid =
-      typeof candidate.accessToken === 'string' &&
-      candidate.accessToken.length > 0 &&
-      typeof candidate.expiresAt === 'number' &&
-      Number.isFinite(candidate.expiresAt) &&
-      candidate.expiresAt > Date.now() &&
-      candidate.user !== null &&
-      typeof candidate.user === 'object' &&
-      Array.isArray(candidate.user?.permisos) &&
-      Array.isArray(candidate.user?.roles)
-
-    if (!valid) {
-      removeStoredSession()
-      return null
-    }
-
-    return candidate as AuthSession
+    return parseStoredSession(JSON.parse(raw))
   } catch {
     removeStoredSession()
     return null
@@ -140,7 +117,9 @@ export function subscribeAuthSession(
   }
 }
 
-export function setAuthSession(data: LoginData): void {
+export function setAuthSession(input: LoginData): void {
+  let data: LoginData
+  try { data=parseLoginData(input) } catch(error) { clearAuthSession(); throw error }
   const expiresIn = Number(data.expires_in)
 
   if (
@@ -170,9 +149,12 @@ export function updateAuthSessionUser(user: AuthUser): void {
     return
   }
 
+  if(user.id!==current.user.id||user.empresa.id!==current.user.empresa.id){clearAuthSession();throw Error("La identidad recibida no coincide con la sesión.")}
+  let validUser: AuthUser
+  try { validUser=parseAuthUser(user) } catch(error) { clearAuthSession(); throw error }
   session = {
     ...current,
-    user,
+    user: validUser,
   }
 
   persistSession()
@@ -185,6 +167,7 @@ export function clearAuthSession(): void {
     expirationTimer = null
   }
 
+  if(session)forgetRuntime(session.accessToken)
   session = null
 
   if (typeof window !== 'undefined') {

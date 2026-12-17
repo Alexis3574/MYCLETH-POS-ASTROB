@@ -19,10 +19,10 @@ export function validateSalesFilters(filters: SalesFilterValues): string | null 
   if (!['', 'CONTADO', 'CREDITO'].includes(filters.condicion_pago)) return 'Selecciona una condición de pago válida.'
   return null
 }
-export function readSalesQuery(params: URLSearchParams): { query: SalesQuery; error: string | null } {
+export function readSalesQuery(params: URLSearchParams, defaultLimit=20): { query: SalesQuery; error: string | null } {
   const query: SalesQuery = {
     page: Number(params.get('page') ?? '1'),
-    limit: Number(params.get('limit') ?? '20'),
+    limit: Number(params.get('limit') ?? String(defaultLimit)),
     folio: (params.get('folio') ?? '').trim(),
     fecha_desde: params.get('fecha_desde') ?? '',
     fecha_hasta: params.get('fecha_hasta') ?? '',

@@ -38,7 +38,7 @@ export function parseMovement(value: unknown, warehouseId: string, productId = '
   if (row.sincronizacion!==null) { const sync=object(row.sincronizacion);if(!validId(sync.id)||typeof sync.operation_id!=='string'||!Number.isSafeInteger(sync.adjustment)||typeof sync.estado!=='string'||!Number.isInteger(sync.intentos)||Number(sync.intentos)<0||!(sync.sincronizado_en===null||date(sync.sincronizado_en))) throw fail() }
   return row as unknown as InventoryMovement
 }
-export function parseKardex(value: unknown, warehouseId: string, productId: string, page: number): KardexData {
+export function parseKardex(value: unknown, warehouseId: string, productId: string, page: number, limit=20): KardexData {
   const root=object(value),product=object(root.producto),warehouse=object(root.almacen),summary=object(root.resumen),period=object(root.periodo),current=object(root.existencia_actual)
   parseState(current)
   if(product.id!==productId||typeof product.nombre!=='string'||typeof product.sku!=='string'||warehouse.id!==warehouseId||typeof warehouse.nombre!=='string'||typeof warehouse.codigo!=='string'||typeof current.existencia_registrada!=='boolean'||!(period.fecha_desde===null||date(period.fecha_desde))||!(period.fecha_hasta===null||date(period.fecha_hasta))||summary.metodo_saldo!=='RECONSTRUIDO_DESDE_EXISTENCIA_ACTUAL'||!['saldo_base_reconstruido','saldo_inicial_periodo','saldo_final_periodo'].every(field=>number(summary[field],3,true))||!number(summary.entradas_periodo,3,true)||!number(summary.salidas_periodo,3,true))throw fail()
@@ -47,7 +47,7 @@ export function parseKardex(value: unknown, warehouseId: string, productId: stri
     const row=movementFields(entry)
     if(!number(row.delta,3,true)||!number(row.saldo_antes,3,true)||!number(row.saldo_despues,3,true)||signedUnits(row.delta)!==movementDelta(row.tipo as KardexRow['tipo'],row.cantidad as string)||signedUnits(row.saldo_antes)+signedUnits(row.delta)!==signedUnits(row.saldo_despues))throw fail()
     return row as unknown as KardexRow
-  },page)
+  },page,limit)
   result.items.forEach((row,index)=>{if(index && signedUnits(result.items[index-1].saldo_despues)!==signedUnits(row.saldo_antes))throw fail()})
   if(result.items.length&&page===1&&signedUnits(result.items[0].saldo_antes)!==signedUnits(summary.saldo_inicial_periodo as string))throw fail()
   if(result.items.length&&page===Math.ceil(result.total/result.size)&&signedUnits(result.items[result.items.length-1].saldo_despues)!==signedUnits(summary.saldo_final_periodo as string))throw fail()

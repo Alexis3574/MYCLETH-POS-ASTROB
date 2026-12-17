@@ -1,8 +1,9 @@
+import { pageSizeFor } from '../company/runtime.cache'
 import { apiRequest } from '../../services/api'
 import { parsePage, parseSupplier, parseSupplierDetail, responseData, validId } from './supplier.parse'
 export const supplierService = {
   async list(token: string, q: string, active: string, page: number, signal: AbortSignal) {
-    const params = new URLSearchParams({ page: String(page), pageSize: '20' })
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSizeFor(token)) })
     if (q) params.set('q', q)
     if (active) params.set('activo', active)
     return parsePage(await apiRequest(`/suppliers?${params}`, { token, signal }), parseSupplier, page)

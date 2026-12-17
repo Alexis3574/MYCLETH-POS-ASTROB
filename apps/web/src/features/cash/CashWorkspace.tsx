@@ -1,3 +1,4 @@
+import CatalogEditor from '../commercial/CatalogEditor'
 import { useCallback, useState } from 'react'
 import { useAuthSession } from '../auth/useAuthSession'
 import { usePermission, useCash } from '../commercial/commercial.hooks'
@@ -22,7 +23,8 @@ export default function CashWorkspace() {
 }
 function Workspace() {
   const auth = useAuthSession()!
-  const allowed = usePermission('CAJAS.VER'), canOpen = usePermission('CAJAS.ABRIR'), canMove = usePermission('CAJAS.MOVER'), canClose = usePermission('CAJAS.CERRAR')
+  const allowed = usePermission('CAJAS.VER'), canOpen = usePermission('CAJAS.ABRIR'), canMove = usePermission('CAJAS.MOVER'), canClose = usePermission('CAJAS.CERRAR'),canCreate=usePermission('CAJAS.CREAR'),canEdit=usePermission('CAJAS.EDITAR')
+  const [editing,setEditing]=useState<string|null>(null)
   const [page, setPage] = useState(1), [manual, setManual] = useState<CashRegister | null>(null)
   const [historyPage, setHistoryPage] = useState(1), [movementPage, setMovementPage] = useState(1)
   const [selectedSession, setSelectedSession] = useState(''), [revision, setRevision] = useState(0)
@@ -66,6 +68,8 @@ function Workspace() {
   </section>
   return <>
     {notice && <p role="status" className="commercial-notice">{notice}</p>}
+    <div className="commercial-actions">{canCreate&&<button type="button" className="sales-button" disabled={!!mode} onClick={()=>setEditing("new")}>Crear caja</button>}{canEdit&&selected&&<button type="button" className="sales-button sales-button--secondary" disabled={!!mode} onClick={()=>setEditing(selected.id)}>Editar caja</button>}</div>
+    {editing&&<CatalogEditor kind="cash" id={editing} onClose={()=>setEditing(null)} onSaved={()=>{setEditing(null);setManual(null);registers.refresh();setNotice("Caja guardada.");refresh()}}/>}
     <fieldset className="pos-fields" disabled={mutation.busy}>
       <section className="commercial-panel"><h2>Cajas disponibles</h2><QueryFeedback resource={registers} />
         <label>Caja de trabajo<select value={cashId} disabled={!!mode} onChange={event => {

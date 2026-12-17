@@ -1,3 +1,4 @@
+import { pageSizeFor } from '../company/runtime.cache'
 import { apiRequest } from '../../services/api'
 import { isSaleId } from '../sales/sales.query'
 import { cashData, parseCashSession, parseCashDetail, parseCashMovement, parseCashPage } from './cash.parse'
@@ -14,13 +15,13 @@ export const cashService = {
     return session
   },
   async history(token: string, cashId: string, page: number, signal: AbortSignal) {
-    return parseCashPage(await apiRequest(`${path(cashId)}/sessions?page=${page}&pageSize=20`, { token, signal }), row => parseCashSession(row, cashId), page)
+    return parseCashPage(await apiRequest(`${path(cashId)}/sessions?page=${page}&pageSize=${pageSizeFor(token)}`, { token, signal }), row => parseCashSession(row, cashId), page)
   },
   async detail(token: string, sessionId: string, signal: AbortSignal, cashId?: string) {
     return parseCashDetail(cashData(await apiRequest(sessionPath(sessionId), { token, signal })), sessionId, cashId)
   },
   async movements(token: string, sessionId: string, page: number, signal: AbortSignal) {
-    return parseCashPage(await apiRequest(`${sessionPath(sessionId)}/movements?page=${page}&pageSize=20`, { token, signal }), row => parseCashMovement(row, sessionId), page)
+    return parseCashPage(await apiRequest(`${sessionPath(sessionId)}/movements?page=${page}&pageSize=${pageSizeFor(token)}`, { token, signal }), row => parseCashMovement(row, sessionId), page)
   },
   async run(token: string, action: CashAction) {
     const endpoint: `/${string}` = action.kind === 'open' ? `${path(action.cashId)}/sessions` : `${sessionPath(action.sessionId)}/${action.kind === 'move' ? 'movements' : 'close'}`
