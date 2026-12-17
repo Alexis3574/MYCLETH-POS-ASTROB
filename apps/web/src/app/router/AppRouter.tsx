@@ -1,3 +1,5 @@
+import { useRuntimePreferences } from '../../features/company/runtime.context'
+import { initialPage } from '../../features/company/runtime.logic'
 import {
   useEffect,
   useState,
@@ -10,6 +12,8 @@ import {
   Navigate,
   Route,
   Routes,
+  useParams,
+  useLocation,
 } from 'react-router'
 
 import AuthLayout from '../../layouts/AuthLayout'
@@ -25,9 +29,13 @@ const QuotationsPage = lazy(() => import('../../pages/QuotationsPage'))
 const OrdersPage = lazy(() => import('../../pages/OrdersPage'))
 const CustomerOrdersPage = lazy(() => import('../../pages/CustomerOrdersPage'))
 const CreditsPage = lazy(() => import('../../pages/CreditsPage'))
-const UsersPage = lazy(() => import('../../pages/UsersPage'))
-const RolesPage = lazy(() => import('../../pages/RolesPage'))
-const PermissionsPage = lazy(() => import('../../pages/PermissionsPage'))
+const ReportsPage = lazy(() => import('../../pages/ReportsPage'))
+const AccessPage = lazy(() => import('../../pages/AccessPage'))
+const CompanyPage = lazy(() => import('../../pages/CompanyPage'))
+const AuditPage = lazy(() => import('../../pages/AuditPage'))
+const SyncPage = lazy(() => import('../../pages/SyncPage'))
+const DeveloperPage = lazy(() => import('../../pages/DeveloperPage'))
+import { accessPath } from '../../features/access/access.logic'
 import { ProductsPage, CustomersPage, InventoryPage, CashPage } from '../../pages/CommercialPages'
 import SaleDetail from '../../features/sales/SaleDetail'
 
@@ -43,8 +51,14 @@ import {
 
 import { ApiHttpError } from '../../services/api'
 
+function AccessRedirect({ section }: { section: 'users' | 'roles' | 'permissions' }) {
+  const { userId = '' } = useParams(), location = useLocation()
+  const roleId = section === 'permissions' ? new URLSearchParams(location.search).get('rol') ?? '' : ''
+  return <Navigate to={accessPath(section, location.search, userId, roleId)} replace />
+}
+
 function AppRoutes() {
-  const session = useAuthSession()
+  const session = useAuthSession(), runtime = useRuntimePreferences()
 
   const [validatingSession, setValidatingSession] =
     useState(() => getAuthSession() !== null)
@@ -129,8 +143,10 @@ function AppRoutes() {
     )
   }
 
+  if(session && runtime.status === 'loading' && !runtime.configuration)return <p role="status" style={{padding:32}}>Cargando configuración de empresa…</p>
+
   const defaultPath = session
-    ? '/dashboard'
+    ? initialPage(runtime.preferences, session.user.permisos.map(row=>row.codigo))
     : '/login'
 
   return (
@@ -144,7 +160,7 @@ function AppRoutes() {
         path="/login"
         element={
           session ? (
-            <Navigate to="/dashboard" replace />
+            <Navigate to={defaultPath} replace />
           ) : (
             <AuthLayout>
               <LoginPage />
@@ -196,9 +212,18 @@ function AppRoutes() {
         { path: '/sales-orders/:documentId?', page: <OrdersPage /> },
         { path: '/customer-orders/:documentId?', page: <CustomerOrdersPage /> },
         { path: '/credits', page: <CreditsPage /> },
-        { path: '/users/:userId?', page: <UsersPage /> },
-        { path: '/roles', page: <RolesPage /> },
-        { path: '/permissions', page: <PermissionsPage /> },
+        { path: '/access', page: <AccessRedirect section="users" /> },
+        { path: '/access/users/:userId?', page: <AccessPage section="users" /> },
+        { path: '/access/roles', page: <AccessPage section="roles" /> },
+        { path: '/access/permissions', page: <AccessPage section="permissions" /> },
+        { path: '/users/:userId?', page: <AccessRedirect section="users" /> },
+        { path: '/roles', page: <AccessRedirect section="roles" /> },
+        { path: '/permissions', page: <AccessRedirect section="permissions" /> },
+        { path: '/reports', page: <ReportsPage /> },
+        { path: '/company', page: <CompanyPage /> },
+        { path: '/audit', page: <AuditPage /> },
+        { path: '/ecommerce-sync', page: <SyncPage /> },
+        { path: '/developer', page: <DeveloperPage /> },
       ].map(({ path, page }) => <Route key={path} path={path} element={session
         ? <DashboardLayout user={session.user} onLogout={clearAuthSession}><Suspense fallback={<p role="status">Cargando módulo…</p>}>{page}</Suspense></DashboardLayout>
         : <Navigate to="/login" replace />} />)}

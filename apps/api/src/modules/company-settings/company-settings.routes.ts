@@ -6,6 +6,7 @@ import { companySettingsController as ctrl } from "./company-settings.controller
 export const companySettingsRouter = Router();
 
 companySettingsRouter.use(requireAuth);
+companySettingsRouter.get("/runtime", ctrl.runtime);
 companySettingsRouter.use(
   requirePermission("CONFIGURACION.GESTIONAR"),
 );

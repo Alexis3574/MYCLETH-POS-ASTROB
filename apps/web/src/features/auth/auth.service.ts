@@ -1,3 +1,4 @@
+import { parseAuthUser,parseLoginData } from './auth.logic'
 import { apiRequest } from '../../services/api'
 
 import type {
@@ -20,7 +21,8 @@ export const authService = {
       },
     )
 
-    return response.data
+    if(response.ok!==true)throw Error("La API no confirmó el inicio de sesión.")
+    return parseLoginData(response.data,credentials.empresa_id)
   },
 
   async getMe(
@@ -31,6 +33,7 @@ export const authService = {
       { token },
     )
 
-    return response.data
+    if(response.ok!==true)throw Error("La API no confirmó la sesión.")
+    return parseAuthUser(response.data)
   },
 }

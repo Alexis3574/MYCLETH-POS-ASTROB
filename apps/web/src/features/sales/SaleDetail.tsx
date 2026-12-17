@@ -1,3 +1,4 @@
+import SaleReceipt from './SaleReceipt'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router'
 import SaleOperations from './returns/SaleOperations'
@@ -64,9 +65,10 @@ export default function SaleDetail() {
               <strong>Total: {formatSaleAmount(sale.total)}</strong>
             </div>
             <nav className="sale-detail-tabs" aria-label="Secciones del detalle">
-              {[['general', 'General'], ['items', 'Artículos (' + sale.detalles.length + ')'], ['payments', 'Pagos y devoluciones'], ['operations', 'Devoluciones y cancelación']].map(([value, label]) =>
+              {[['general', 'General'], ['items', 'Artículos (' + sale.detalles.length + ')'], ['payments', 'Pagos y devoluciones'], ['operations', 'Devoluciones y cancelación'], ['receipt', 'Comprobante']].map(([value, label]) =>
                 <button type="button" key={value} aria-pressed={tab === value} disabled={operationBusy} onClick={() => setTab(value)}>{label}</button>)}
             </nav>
+            {tab === 'receipt' && <SaleReceipt sale={sale}/>}
             {tab === 'general' && <section className="sale-detail-section" aria-label="Información general">
               <div className="sale-detail-grid">
                 <div><h3>Datos del documento</h3><dl className="sale-info">

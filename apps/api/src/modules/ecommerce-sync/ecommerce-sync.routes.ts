@@ -1,3 +1,4 @@
+import { requireDeveloperAccount } from "../developer/developer.routes.js";
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth.middleware.js";
 import { requirePermission } from "../../middleware/permission.middleware.js";
@@ -21,6 +22,7 @@ ecommerceSyncRouter.get(
 
 ecommerceSyncRouter.get(
   "/diagnostics",
+  requireDeveloperAccount,
   requirePermission("ECOMMERCE_SYNC.VER"),
   ecommerceSyncController.diagnostics
 );

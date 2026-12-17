@@ -1,0 +1,28 @@
+.access-page { max-width:100%; }
+.access-review { scroll-margin-top:20px; }
+.access-tabs { display:flex; flex-wrap:wrap; gap:5px; padding:5px; margin-bottom:24px; border:1px solid #dce6f2; border-radius:12px; background:#eaf0f8; width:fit-content; max-width:100%; }
+.access-tabs a { text-decoration:none; border-radius:8px; padding:11px 24px; color:#536e88; font-size:13px; font-weight:650; }
+.access-tabs a[aria-current=page] { background:#fff; color:#175cb0; box-shadow:0 1px 5px #15395715; }
+.access-subheading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-bottom:20px; }
+.access-subheading h2 { margin:0 0 8px; }
+.access-group { margin-top:25px; }
+.access-group h3,.access-group h4 { margin:0 0 12px; font-size:14px; color:#335b80; }
+.access-permissions,.access-role-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.access-permission { display:flex; justify-content:space-between; align-items:center; gap:20px; min-width:0; padding:18px; border:1px solid #e0e8f1; border-radius:10px; background:#fff; }
+.access-permission > div { min-width:0; overflow-wrap:anywhere; }
+.access-permission strong { font-size:13px; font-weight:650; }
+.access-permission p { margin:6px 0; }
+.access-switch { display:inline-flex; flex:0 0 auto; align-items:center; gap:8px; padding:5px 0; border:0; background:transparent; color:#56708b; font:inherit; font-size:11px; cursor:pointer; }
+.access-switch-track { display:block; position:relative; width:44px; height:25px; border:1px solid #9aabbe; box-sizing:border-box; border-radius:999px; background:#c5cfdb; transition:background .15s; }
+.access-switch-track > span { position:absolute; left:3px; top:3px; width:17px; height:17px; border-radius:50%; background:white; box-shadow:0 1px 3px #17334f33; transition:transform .15s; }
+.access-switch[aria-checked=true] .access-switch-track { background:#1764c0; border-color:#1764c0; }
+.access-switch[aria-checked=true] .access-switch-track > span { transform:translateX(19px); }
+.access-switch:disabled { cursor:default; color:#6b7c8f; }
+.access-switch:disabled .access-switch-track { opacity:.6; }
+.access-role-link { display:inline-block; color:#1764c0; font-size:12px; line-height:1.8; margin-right:10px; }
+.access-role-summary { margin:18px 0; }
+.access-table { min-width:650px; }
+.access-page .commercial-page { min-width:0; }
+@media(max-width:1050px) { .access-permissions,.access-role-list { grid-template-columns:1fr; } }
+@media(max-width:600px) { .access-tabs { width:100%; box-sizing:border-box; } .access-tabs a { flex:1; padding:11px 8px; text-align:center; } .access-permission { gap:12px; padding:14px; } .access-switch { flex-direction:column; gap:4px; } }
+@media(prefers-reduced-motion:reduce) { .access-switch-track,.access-switch-track > span { transition:none; } }

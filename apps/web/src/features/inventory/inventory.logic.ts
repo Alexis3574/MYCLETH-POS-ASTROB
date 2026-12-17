@@ -75,14 +75,14 @@ export function readInventoryAttempt(storage: Pick<Storage,'getItem'>): Inventor
 }
 export function saveInventoryAttempt(storage: Pick<Storage,'setItem'>, attempt: InventoryAttempt) { storage.setItem(key,JSON.stringify(attempt)) }
 export function clearInventoryAttempt(storage: Pick<Storage,'removeItem'>) { storage.removeItem(key) }
-export async function scanInventoryAlerts(load:(page:number)=>Promise<Page<InventoryStock>>) {
+export async function scanInventoryAlerts(load:(page:number)=>Promise<Page<InventoryStock>>,classify:(row:InventoryStock)=>string[]=inventoryAlerts) {
   const ids=new Set<string>(),alerts:InventoryStock[]=[]
   let total:number|null=null
   for(let page=1;page<=500;page++) {
     const result=await load(page)
     if(total!==null&&total!==result.total)throw new Error('El catálogo cambió durante la revisión. Actualiza las alertas.')
     total=result.total
-    for(const row of result.items){if(ids.has(row.producto.id))throw new Error('El catálogo cambió durante la revisión. Actualiza las alertas.');ids.add(row.producto.id);if(inventoryAlerts(row).length)alerts.push(row)}
+    for(const row of result.items){if(ids.has(row.producto.id))throw new Error('El catálogo cambió durante la revisión. Actualiza las alertas.');ids.add(row.producto.id);if(classify(row).length)alerts.push(row)}
     if(ids.size===total)return {items:alerts,reviewed:ids.size}
     if(!result.items.length||ids.size>total)break
   }

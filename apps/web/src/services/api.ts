@@ -48,20 +48,21 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || '/api/v1'
 ).replace(/\/+$/, '')
 
-export async function apiRequest<T>(
+async function request(
   path: `/${string}`,
-  options: ApiRequestOptions = {},
-): Promise<T> {
+  options: ApiRequestOptions,
+  accept: string,
+): Promise<Response> {
   const { method = 'GET', body, token, signal, idempotencyKey } = options
   if (idempotencyKey !== undefined && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)) throw new Error('Clave de operación no válida.')
 
-  const response = await fetch(
+  return fetch(
     `${API_BASE_URL}${path}`,
     {
       method,
       signal,
       headers: {
-        Accept: 'application/json',
+        Accept: accept,
         ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
         ...(body !== undefined
           ? { 'Content-Type': 'application/json' }
@@ -76,6 +77,13 @@ export async function apiRequest<T>(
     },
   )
 
+}
+
+export async function apiRequest<T>(
+  path: `/${string}`,
+  options: ApiRequestOptions = {},
+): Promise<T> {
+  const response = await request(path, options, 'application/json')
   const payload: unknown =
     await response.json().catch(() => null)
 
@@ -88,4 +96,22 @@ export async function apiRequest<T>(
   }
 
   return payload as T
+}
+
+// Exportaciones autenticadas: el resto de clientes conserva su contrato JSON.
+export async function apiRequestBlob(
+  path: `/${string}`,
+  options: Pick<ApiRequestOptions, 'token' | 'signal'> = {},
+): Promise<Blob> {
+  const response = await request(path, options, 'text/csv')
+  if (!response.ok) {
+    const payload: unknown = await response.json().catch(() => null)
+    throw new ApiHttpError(response.status, getErrorMessage(payload, response.statusText), payload)
+  }
+  if (response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'text/csv') {
+    throw new Error('El servidor no devolvió un CSV válido. No se descargó ningún archivo.')
+  }
+  const blob = await response.blob()
+  if (!blob.size) throw new Error('El archivo CSV recibido está vacío.')
+  return blob
 }

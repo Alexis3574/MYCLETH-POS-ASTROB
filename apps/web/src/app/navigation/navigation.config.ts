@@ -4,6 +4,7 @@ export interface NavigationItem {
   icon: string
   to?: string
   permission?: string
+  developerOnly?: boolean
 }
 
 export interface NavigationSection {
@@ -95,21 +96,19 @@ export const navigationSections: NavigationSection[] = [
     id: 'administration',
     label: 'ADMINISTRACIÓN',
     items: [
-      {
-        id: 'users',
-        label: 'Usuarios',
-        icon: '♙',
-        to: '/users',
-        permission: 'USUARIOS.VER',
-      },
-      { id: 'roles', label: 'Roles', icon: '♙', to: '/roles', permission: 'USUARIOS.VER' },
-      { id: 'permissions', label: 'Permisos', icon: '♙', to: '/permissions', permission: 'USUARIOS.VER' },
+      { id: 'company', label: 'Empresa', icon: '⚙', to: '/company', permission: 'CONFIGURACION.GESTIONAR' },
+      { id: 'access', label: 'Usuarios y accesos', icon: '♙', to: '/access', permission: 'USUARIOS.VER' },
+      { id: 'audit', label: 'Auditoría', icon: '▤', to: '/audit', permission: 'AUDITORIA.VER' },
+      { id: 'sync', label: 'Sincronización E-commerce', icon: '↻', to: '/ecommerce-sync', permission: 'ECOMMERCE_SYNC.VER' },
+      { id: 'reports', label: 'Reportes', icon: '▥', to: '/reports', permission: 'REPORTES.VER' },
     ],
   },
+  { id: 'development', label: 'DESARROLLO', items: [{ id: 'developer', label: 'Diagnóstico de conexiones', icon: '⌘', to: '/developer', developerOnly: true }] },
 ]
 
 export function getVisibleNavigationSections(
   permissionCodes: readonly string[],
+  developerAllowed = false,
 ): NavigationSection[] {
   const grantedPermissions = new Set(permissionCodes)
 
@@ -118,8 +117,8 @@ export function getVisibleNavigationSections(
       ...section,
       items: section.items.filter(
         (item) =>
-          !item.permission ||
-          grantedPermissions.has(item.permission),
+          (!item.developerOnly || developerAllowed) &&
+          (!item.permission || grantedPermissions.has(item.permission)),
       ),
     }))
     .filter((section) => section.items.length > 0)

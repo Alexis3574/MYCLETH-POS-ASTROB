@@ -1,3 +1,4 @@
+import { protectLastAdministrator } from "./user-account.policy.js";
 import { prisma } from "../../lib/prisma.js";
 
 const publicUserSelect = {
@@ -17,6 +18,7 @@ const publicUserSelect = {
 } as const;
 
 interface FindUsersParams {
+  empresaId: bigint;
   skip: number;
   take: number;
 }
@@ -42,12 +44,13 @@ interface UpdateUserData {
 }
 
 export const userRepository = {
-  async count(): Promise<number> {
-    return prisma.usuario.count();
+  async count(empresaId: bigint): Promise<number> {
+    return prisma.usuario.count({ where: { empresa_id: empresaId } });
   },
 
-  async findMany({ skip, take }: FindUsersParams) {
+  async findMany({ skip, take, empresaId }: FindUsersParams) {
     return prisma.usuario.findMany({
+      where: { empresa_id: empresaId },
       skip,
       take,
       select: publicUserSelect,
@@ -57,11 +60,9 @@ export const userRepository = {
     });
   },
 
-  async findById(id: bigint) {
+  async findById(id: bigint, empresaId: bigint) {
     return prisma.usuario.findUnique({
-      where: {
-        id,
-      },
+      where: { id, empresa_id: empresaId },
       select: publicUserSelect,
     });
   },
@@ -118,24 +119,20 @@ export const userRepository = {
     });
   },
 
-  async update(id: bigint, data: UpdateUserData) {
-    return prisma.usuario.update({
-      where: {
-        id,
-      },
-      data,
-      select: publicUserSelect,
-    });
+  async update(id: bigint, data: UpdateUserData, empresaId: bigint) {
+    return prisma.$transaction(async tx => {
+      if (data.activo === false) await protectLastAdministrator(tx,empresaId,id);
+      return tx.usuario.update({where:{id,empresa_id:empresaId},data,select:publicUserSelect});
+    },{isolationLevel:"Serializable"});
   },
 
   async updatePassword(
     id: bigint,
-    passwordHash: string
+    passwordHash: string,
+    empresaId: bigint
   ) {
     return prisma.usuario.update({
-      where: {
-        id,
-      },
+      where: { id, empresa_id: empresaId },
       data: {
         password_hash: passwordHash,
       },

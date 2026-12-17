@@ -1,3 +1,4 @@
+import { pageSizeFor } from '../company/runtime.cache'
 import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { apiRequest } from '../../services/api'
@@ -20,12 +21,12 @@ export default function CreditsWorkspace(){const auth=useAuthSession();return au
 function Credits(){
  const allowed=usePermission('VENTAS.VER'),[page,setPage]=useState(1),[customer,setCustomer]=useState<Customer|null>(null),[choosing,setChoosing]=useState(false),[selected,setSelected]=useState(''),[revision,setRevision]=useState(0)
  const load=useCallback(async(token:string,signal:AbortSignal)=>{
-  const params=new URLSearchParams({condicion_pago:'CREDITO',page:String(page),limit:'20'});if(customer)params.set('cliente_id',customer.id)
+  const params=new URLSearchParams({condicion_pago:'CREDITO',page:String(page),limit:String(pageSizeFor(token))});if(customer)params.set('cliente_id',customer.id)
   const response=record(await apiRequest(`/sales?${params}`,{token,signal})),paging=record(response.pagination)
-  if(response.ok!==true||!Array.isArray(response.data)||paging.page!==page||paging.limit!==20||!Number.isSafeInteger(paging.total)||Number(paging.total)<0)throw new Error('Listado de crédito no válido.')
+  if(response.ok!==true||!Array.isArray(response.data)||paging.page!==page||paging.limit!==pageSizeFor(token)||!Number.isSafeInteger(paging.total)||Number(paging.total)<0)throw new Error('Listado de crédito no válido.')
   const items=response.data.map(value=>{const row=record(value);identifier(row.id);if(row.condicion_pago!=='CREDITO'||typeof row.total!=='number'||!Number.isFinite(row.total)||row.total<0||typeof row.folio!=='string'||typeof row.fecha!=='string'||Number.isNaN(Date.parse(row.fecha)))throw new Error('Venta a crédito no válida.');const client=record(row.cliente);identifier(client.id);if(customer&&client.id!==customer.id)throw new Error('Cliente ajeno al filtro.');return row as unknown as SaleListItem})
   if(new Set(items.map(row=>row.id)).size!==items.length)throw new Error('Ventas duplicadas.')
-  return{items,page,size:20,total:Number(paging.total)}
+  return{items,page,size:pageSizeFor(token),total:Number(paging.total)}
  },[page,customer])
  const list=useRemoteResource('credits:'+page+':'+customer?.id+':'+revision,allowed,load)
  const financialLoad=useCallback(async(token:string,signal:AbortSignal)=>creditSummary(await salesService.financial(token,selected,signal),selected),[selected])

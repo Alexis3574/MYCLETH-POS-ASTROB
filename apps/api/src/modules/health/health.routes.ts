@@ -1,3 +1,5 @@
+import { requireAuth } from "../../middleware/auth.middleware.js";
+import { requireDeveloperAccount } from "../developer/developer.routes.js";
 import { Router } from "express";
 
 import { prisma } from "../../lib/prisma.js";
@@ -11,7 +13,7 @@ router.get("/", (_req, res) => {
   });
 });
 
-router.get("/db", async (_req, res, next) => {
+router.get("/db", requireAuth, requireDeveloperAccount, async (_req, res, next) => {
   try {
     const totalUsuarios = await prisma.usuario.count();
 

@@ -1,3 +1,5 @@
+import { UserScopeError } from "./user.core.js";
+import { userListSchema, positiveUserId } from "./user.schema.js";
 import type {
   NextFunction,
   Request,
@@ -14,13 +16,13 @@ import { userService } from "./user.service.js";
 
 export const userController = {
   async count(
-    _req: Request,
+    req: Request,
     res: Response,
     next: NextFunction,
   ): Promise<void> {
     try {
       const total =
-        await userService.countUsers();
+        await userService.countUsers(req.auth!);
 
       res.status(200).json({
         ok: true,
@@ -29,6 +31,7 @@ export const userController = {
         },
       });
     } catch (error) {
+      if (error instanceof UserScopeError) { res.status(error.status).json({ok:false,message:error.message}); return; }
       next(error);
     }
   },
@@ -39,21 +42,13 @@ export const userController = {
     next: NextFunction,
   ): Promise<void> {
     try {
-      const page =
-        Number.parseInt(
-          String(req.query.page ?? "1"),
-          10,
-        ) || 1;
-
-      const limit =
-        Number.parseInt(
-          String(req.query.limit ?? "20"),
-          10,
-        ) || 20;
+      const parsed = userListSchema.safeParse(req.query);
+      if (!parsed.success) { res.status(400).json({ok:false,message:"Paginación inválida."}); return; }
+      const {page,limit} = parsed.data;
 
       const result =
         await userService.listUsers(
-          page,
+          req.auth!, page,
           limit,
         );
 
@@ -63,6 +58,7 @@ export const userController = {
         pagination: result.pagination,
       });
     } catch (error) {
+      if (error instanceof UserScopeError) { res.status(error.status).json({ok:false,message:error.message}); return; }
       next(error);
     }
   },
@@ -77,7 +73,7 @@ export const userController = {
         req.params.id,
       );
 
-      if (!/^\d+$/.test(idParam)) {
+      if (!positiveUserId.safeParse(idParam).success) {
         res.status(400).json({
           ok: false,
           message:
@@ -90,7 +86,7 @@ export const userController = {
       const id = BigInt(idParam);
 
       const user =
-        await userService.getUserById(id);
+        await userService.getUserById(req.auth!, id);
 
       if (!user) {
         res.status(404).json({
@@ -107,6 +103,7 @@ export const userController = {
         data: user,
       });
     } catch (error) {
+      if (error instanceof UserScopeError) { res.status(error.status).json({ok:false,message:error.message}); return; }
       next(error);
     }
   },
@@ -143,7 +140,7 @@ export const userController = {
 
       const result =
         await userService.createUser(
-          validation.data,
+          req.auth!, validation.data,
         );
 
       if (
@@ -192,6 +189,7 @@ export const userController = {
         data: result.user,
       });
     } catch (error) {
+      if (error instanceof UserScopeError) { res.status(error.status).json({ok:false,message:error.message}); return; }
       next(error);
     }
   },
@@ -206,7 +204,7 @@ export const userController = {
         req.params.id,
       );
 
-      if (!/^\d+$/.test(idParam)) {
+      if (!positiveUserId.safeParse(idParam).success) {
         res.status(400).json({
           ok: false,
           message:
@@ -244,7 +242,7 @@ export const userController = {
 
       const result =
         await userService.updateUser(
-          id,
+          req.auth!, id,
           validation.data,
         );
 
@@ -293,6 +291,7 @@ export const userController = {
         data: result.user,
       });
     } catch (error) {
+      if (error instanceof UserScopeError) { res.status(error.status).json({ok:false,message:error.message}); return; }
       next(error);
     }
   },
@@ -307,7 +306,7 @@ export const userController = {
         req.params.id,
       );
 
-      if (!/^\d+$/.test(idParam)) {
+      if (!positiveUserId.safeParse(idParam).success) {
         res.status(400).json({
           ok: false,
           message:
@@ -345,7 +344,7 @@ export const userController = {
 
       const result =
         await userService.changePassword(
-          id,
+          req.auth!, id,
           validation.data,
         );
 
@@ -367,6 +366,7 @@ export const userController = {
           "Contraseña actualizada correctamente.",
       });
     } catch (error) {
+      if (error instanceof UserScopeError) { res.status(error.status).json({ok:false,message:error.message}); return; }
       next(error);
     }
   },

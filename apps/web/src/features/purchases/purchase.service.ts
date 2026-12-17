@@ -1,3 +1,4 @@
+import { pageSizeFor } from '../company/runtime.cache'
 import { apiRequest } from '../../services/api'
 import { object, parsePage, responseData, validId } from '../suppliers/supplier.parse'
 import { parsePurchase } from './purchase.parse'
@@ -6,7 +7,7 @@ import type { PurchaseAttempt } from './purchase.types'
 const path = (id: string): `/purchases/${string}` => { if (!validId(id)) throw new Error('Compra no válida.'); return `/purchases/${id}` }
 export const purchaseService = {
   async list(token: string, state: string, supplierId: string, page: number, signal: AbortSignal) {
-    const params = new URLSearchParams({ page: String(page), pageSize: '20' })
+    const params = new URLSearchParams({ page: String(page), pageSize: String(pageSizeFor(token)) })
     if (state) params.set('estado', state)
     if (supplierId) { if (!validId(supplierId)) throw new Error('Proveedor no válido.'); params.set('proveedor_id', supplierId) }
     return parsePage(await apiRequest(`/purchases?${params}`, { token, signal }), row => parsePurchase(row), page)

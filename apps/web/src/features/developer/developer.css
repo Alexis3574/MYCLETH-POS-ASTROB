@@ -1,0 +1,12 @@
+.developer-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 18px 0; }
+.developer-cards .commercial-panel { margin: 0; overflow-wrap: anywhere; }
+.developer-cards h2 { font-size: 1.1rem; }
+.developer-ok { color: #126141; }
+.developer-error { color: #a22a35; }
+.developer-check-form { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; margin: 22px 0; }
+.developer-check-form label { display: grid; gap: 8px; flex: 1 1 240px; max-width: 520px; font-weight: 600; }
+.developer-check-form input { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #b8c9dc; border-radius: 7px; font: inherit; }
+.developer-confirmation, .developer-result { border: 1px solid #c8d8eb; padding: 18px; border-radius: 10px; margin-top: 18px; overflow-wrap: anywhere; }
+.developer-confirmation:focus { outline: 3px solid #2479d1; outline-offset: 3px; }
+@media (max-width: 1100px) { .developer-cards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 600px) { .developer-check-form > *, .developer-page .commercial-actions > button { width: 100%; } .developer-check-form label { max-width: none; } }

@@ -23,6 +23,12 @@ export const env = {
 },
 
 
+  // Ambos ID deben coincidir con la identidad autenticada. Vacíos: acceso cerrado.
+  developer: {
+    companyId: (process.env.POS_DEVELOPER_COMPANY_ID ?? "").trim(),
+    userId: (process.env.POS_DEVELOPER_USER_ID ?? "").trim(),
+  },
+
   ecommerce: {
     baseUrl:
       process.env.ECOMMERCE_API_URL ||

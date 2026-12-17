@@ -1,3 +1,4 @@
+import { pageSizeFor } from '../features/company/runtime.cache'
 import { useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -15,7 +16,7 @@ export default function SalesPage() {
   const [params, setParams] = useSearchParams()
   const { search } = useLocation()
   const navigate = useNavigate()
-  const { query, error: queryError } = readSalesQuery(params)
+  const { query, error: queryError } = readSalesQuery(params,pageSizeFor(session?.accessToken??''))
   const resource = useSalesList(search, allowed && !queryError)
   const [selection, setSelection] = useState<{ id: string; search: string } | null>(null)
   const sales = resource.data?.data ?? []

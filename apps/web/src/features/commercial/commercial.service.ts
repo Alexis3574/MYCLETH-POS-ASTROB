@@ -1,3 +1,4 @@
+import { pageSizeFor } from '../company/runtime.cache'
 import { apiRequest } from '../../services/api'
 import { isSaleId } from '../sales/sales.query'
 import type { CashRegister, CashSession, CreatedSale, Customer, Page, PaymentMethod, Product, SaleInput, Stock, Warehouse } from './commercial.types'
@@ -80,13 +81,13 @@ async function list<T>(path: `/${string}`, token: string, signal: AbortSignal, p
 }
 export const commercialService = {
   products: (token: string, search: string, active: string, page: number, signal: AbortSignal) =>
-    list(`/products${query({ search, activo: active, page, limit: 20 })}`, token, signal, product),
+    list(`/products${query({ search, activo: active, page, limit: pageSizeFor(token) })}`, token, signal, product),
   customers: (token: string, search: string, active: string, page: number, signal: AbortSignal) =>
-    list(`/customers${query({ q: search, activo: active, page, pageSize: 20 })}`, token, signal, customer, true),
+    list(`/customers${query({ q: search, activo: active, page, pageSize: pageSizeFor(token) })}`, token, signal, customer, true),
   warehouses: (token: string, page: number, signal: AbortSignal) =>
     list(`/inventory/warehouses${query({ activo: 'true', page, limit: 100 })}`, token, signal, warehouse),
   stock: (token: string, warehouseId: string, search: string, page: number, signal: AbortSignal, productId?: string) =>
-    list(`/inventory/stock${query({ almacen_id: pathId(warehouseId), search, producto_id: productId ? pathId(productId) : undefined, page, limit: 20, activo: 'true' })}`, token, signal, stock),
+    list(`/inventory/stock${query({ almacen_id: pathId(warehouseId), search, producto_id: productId ? pathId(productId) : undefined, page, limit: pageSizeFor(token), activo: 'true' })}`, token, signal, stock),
   methods: (token: string, page: number, signal: AbortSignal) =>
     list(`/payment-methods${query({ page, pageSize: 100, activo: 'true' })}`, token, signal, method, true),
   cash: (token: string, branch: string, page: number, signal: AbortSignal) =>

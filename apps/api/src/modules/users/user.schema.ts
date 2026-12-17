@@ -1,9 +1,10 @@
 import { z } from "zod";
 
-export const createUserSchema = z.object({
-  empresa_id: z.coerce
-    .string()
-    .regex(/^\d+$/, "empresa_id debe ser un ID válido"),
+export const positiveUserId = z.string().regex(/^[1-9]\d{0,18}$/).refine(value => /^[1-9]\d{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n);
+export const userListSchema = z.strictObject({ page: z.coerce.number().int().min(1).max(1000000).default(1), limit: z.coerce.number().int().min(1).max(100).default(20) });
+
+export const createUserSchema = z.strictObject({
+  empresa_id: positiveUserId,
 
   username: z
     .string()
@@ -14,7 +15,7 @@ export const createUserSchema = z.object({
   password: z
     .string()
     .min(8, "La contraseña debe tener al menos 8 caracteres")
-    .max(72, "La contraseña no puede superar los 72 caracteres"),
+    .refine(password => Buffer.byteLength(password, "utf8") <= 72, "La contraseña no puede superar 72 bytes UTF-8"),
 
   nombre: z
     .string()
@@ -92,7 +93,7 @@ export const updateUserSchema = z
     }
   );
 
-export const changePasswordSchema = z.object({
+export const changePasswordSchema = z.strictObject({
   password: z
     .string()
     .min(8, "La contraseña debe tener al menos 8 caracteres")
