@@ -1,3 +1,4 @@
+import { requireGlobalAccessAdministrator } from "../roles/access-security.js";
 import { Router } from "express";
 
 import {
@@ -30,6 +31,7 @@ rolePermissionRouter.post(
   requirePermission(
     "USUARIOS.GESTIONAR",
   ),
+  requireGlobalAccessAdministrator,
   rolePermissionController.assign,
 );
 
@@ -39,5 +41,6 @@ rolePermissionRouter.delete(
   requirePermission(
     "USUARIOS.GESTIONAR",
   ),
+  requireGlobalAccessAdministrator,
   rolePermissionController.remove,
 );

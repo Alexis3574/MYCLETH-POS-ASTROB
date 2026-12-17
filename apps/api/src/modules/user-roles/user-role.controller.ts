@@ -1,3 +1,4 @@
+import { AccessPolicyError } from "../roles/access-policy.js";
 import type {
   Request,
   Response,
@@ -16,6 +17,7 @@ function handleUserRoleError(
   error: unknown,
   res: Response,
 ) {
+  if(error instanceof AccessPolicyError)return res.status(error.status).json({ok:false,message:error.message});
   if (!(error instanceof Error)) {
     return res.status(500).json({
       ok: false,
@@ -89,7 +91,7 @@ export const userRoleController = {
     try {
       const roles =
         await userRoleService.getByUser(
-          BigInt(params.data.userId),
+          req.auth!, BigInt(params.data.userId),
         );
 
       return res.json({
@@ -124,7 +126,7 @@ export const userRoleController = {
     try {
       const result =
         await userRoleService.assign(
-          BigInt(params.data.userId),
+          req.auth!, BigInt(params.data.userId),
           BigInt(params.data.roleId),
         );
 
@@ -162,7 +164,7 @@ export const userRoleController = {
     try {
       const result =
         await userRoleService.remove(
-          BigInt(params.data.userId),
+          req.auth!, BigInt(params.data.userId),
           BigInt(params.data.roleId),
         );
 

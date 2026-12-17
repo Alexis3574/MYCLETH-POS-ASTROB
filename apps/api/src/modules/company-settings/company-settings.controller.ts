@@ -1,3 +1,5 @@
+import { prisma } from "../../lib/prisma.js";
+import { createRuntimeSettingsHandler } from "./company-settings.runtime.js";
 import type { Request, RequestHandler } from "express";
 import { z } from "zod";
 
@@ -64,6 +66,7 @@ function endpoint(
 }
 
 export const companySettingsController = {
+  runtime: createRuntimeSettingsHandler(async actor => ({settings:await companySettingsService.list(actor),company:await prisma.empresa.findFirst({where:{id:actor.empresaId,activo:true},select:{razon_social:true,nombre_comercial:true,rfc:true,direccion:true,moneda:true,zona_horaria:true}})})),
   list: endpoint(req =>
     companySettingsService.list(actor(req))
   ),
